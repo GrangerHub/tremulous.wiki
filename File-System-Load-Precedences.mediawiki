@@ -18,7 +18,7 @@ The '''base''' folders are located in the '''homepath''' and/or in the '''basepa
 * '''base_1.3''': files are loaded for version 1.3 games and up.
 * '''base_X.Y''': Where X.Y is a version after 1.3 (doesn't have to be consecutive), files are loaded for version X.Y games and up.
 
-(new feature to be added:) Game servers communicate the highest supported game version for each given pk3 file to the connected clients, and clients communicate their client version to the connected server.  If a connected client/server fails to communicate versions, it will be assumed that it is a legacy client/server and versioning would be handled based on the network protocol of the connection.
+(new feature to be added:) Game servers communicate the highest supported game version for each given pk3 file to the connected clients (or maybe the clients can determine this by scanning each pk3 file and determine the game version based on the highest game version required for a given file type?), and clients communicate their client version to the connected server.  If a connected client/server fails to communicate versions, it will be assumed that it is a legacy client/server and versioning would be handled based on the network protocol of the connection.
 
 =basemod=
 The '''basemod''' folder is generally used for testing.  Like the the '''default''' files, '''basemod''' files are loaded at the main menu and at the download menu.  The '''basemod''' files are loaded as overrides after all of the '''default''' files and after all of the loaded versioned '''base''' folders, but before the '''fs_game mod''' and '''inactive mod''' folders.  Files can't be downloaded from game servers to the '''basemod''' folder even if it is located in the '''homepath'''.
