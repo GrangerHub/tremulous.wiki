@@ -1,30 +1,52 @@
 __TOC__
 
-=Defaults=
-The '''defaults''' as a category have lower precedence than all '''mod''' folders and when designated by a game version have lower precedence than all other '''default''' files of a higher game version, and lower precedence than non-default files in the '''base''' folder of the same game version and above (see [[File System Load Precedences#Versioned base Folders]] below).  The '''defaults''' include a "special" cgame dynamic library, a "special" ui dynamic library, and pk3 files that are specified as '''default''' by a hard-coded hash list inside the client and tremded binaries.  '''default''' files can be located anywhere the binaries have access to load.  While the client is either at the main menu or at the download menu, only the '''defaults''' can be loaded (with the exception of the '''basemod''' files, as described in the next section).
+=Engine Version Precedence=
+The '''engine version''' of a pk3 file specifies the earliest version of Tremulous the pk3 is used in.  '''Engine version precedence''' is used by the hardcoded '''core assets''' and by the '''versioned base folders'''.
+The precedence order from lowest precedence to highest is:
 
-=basepath vs. homepath=
-The '''basepath''' would contain the installation binaries, shipped defaults, and any other files that might be included with an installation.  One of the uses of the '''basepath''' would be to provide a common base installation folder for a multi-user system that would have a separate '''homepath''' for each user.  When the '''basepath''' and the '''homepath''' are set to be separate paths, files can't be downloaded to the '''basepath''' from game servers.
+* '''1.1''': Has lowest precedence.
+* '''gpp''': Special case naming convention for backwards compatibility.  Has higher precedence than 1.1 but lower precedence than 1.3.  gpp would technically have lower precedence than 1.2 if 1.2 was ever used.
+* '''1.3'''
+* '''X.Y''': X and Y are non-negative integers. Larger values for X have higher precedence than lower values for X.  If X was equal for two different versions, larger values for Y have higher values than lower values for Y.
 
-The '''homepath''' would contain the user data (such as '''configs''', '''demos''', '''screenshots''', '''condumps''', '''qkey''', and '''rsa key'''), as well as pk3 files downloaded from game servers.  The organization of sub-folders is the same between the '''basepath''' and the '''homepath'''.
+=core assets=
+The '''core assets''' include a "special" cgame dynamic library, a "special" ui dynamic library, and pk3 files that are specified as '''core assets''' by a hard-coded hash list inside the client and tremded binaries.  '''core assets''' files can be located anywhere the binaries have access to load.  While the client is either at the main menu or at the download menu, only the '''core assets''' files and '''basemod''' files are loaded.  The between '''core assets''' files has its precedence hardcoded which includes being organized by '''engine version precedence''', and can have special hardcoded precedence.  '''core assets''' files with a higher '''engine version''' than the '''engine version''' of the current '''basegame''', are not used.
 
-Files in the '''basepath''' generally have lower precedence than files in the '''homepath''' (or perhaps the loading precedence should treat files as if the '''homepath''' and '''basepath''' are the same folder and not provide additional precedence rules for the distinction since we have the '''defaults'''?).  If the '''basepath''' and the '''homepath''' are set to be identical, there is effectively no distinction.
+=Location Precedence=
 
-=<span id="Versioned base Folder"></span>Versioned base Folders=
-The '''base''' folders are located in the '''homepath''' and/or in the '''basepath'''.  Depending on the version  of the game the client is connecting to, the base folders are generally available regardless of which '''fs_game''' is loaded (with some exception, to be explained shortly). Files that are in the '''base''' folders have lower precedence than files in other '''fs_game mod''' folders.  The base folders are versioned, with the earlier versions having lower precedence than later versions.  '''base''' folder versions older than the version of the game the client is connecting to, are not loaded.  The current list of '''base''' folder versions are as follows:
+==basepath & homepath==
 
-* '''base''': files are loaded for version 1.1 games and up.
-* '''gpp''': files are loaded for version gpp games and up.
-* '''base_1.3''': files are loaded for version 1.3 games and up.
-* '''base_X.Y''': Where X.Y is a version after 1.3 (doesn't have to be consecutive), files are loaded for version X.Y games and up.
+The '''basepath''' would contain the installation binaries, shipped '''core assets''', and any other files that might be included with an installation.  One of the uses of the '''basepath''' would be to provide a common base installation folder for a multi-user system that would have a separate '''homepath''' for each user.
 
-(new feature to be added:) Game servers communicate the highest supported game version for each given pk3 file to the connected clients (or maybe the clients can determine this by scanning each pk3 file and determine the game version based on the highest game version required for a given file type?), and clients communicate their client version to the connected server.  If a connected client/server fails to communicate versions, it will be assumed that it is a legacy client/server and versioning would be handled based on the network protocol of the connection.
+The '''homepath''' would contain the user data (such as '''configs''', '''demos''', '''screenshots''', '''condumps''', '''qkey''', and '''rsa key'''), as well as pk3 files downloaded from game servers.  The organization/precedence of sub-folders is the same between the '''basepath''' and the '''homepath'''.
 
-=basemod=
-The '''basemod''' folder is generally used for testing.  Like the the '''default''' files, '''basemod''' files are loaded at the main menu and at the download menu.  The '''basemod''' files are loaded as overrides with higher precedence than all of the '''default''' files and all of the loaded versioned '''base''' folders, but lower than the '''fs_game mod''' and '''inactive mod''' folders.  Files can't be downloaded from game servers to the '''basemod''' folder even if it is located in the '''homepath'''.
+Precedence is not factored into homepath-basepath differences. (However, what would be done in the case of the existence two different pk3 files with different two different hashes, but with the same pk3 file name, with one only in the homepath, the other only in the basepath, both having the same relative subdirectory locations?)
 
-=fs_game Mod Folders and Inactive Mod Folders=
-Like the '''base''' folders, the '''mod''' folders can be located in the '''basepath''' and/or in the '''homepath'''.  The contents of '''fs_game mods''' have higher precedence than all of the '''base''' folders for the specific game version are loaded.  For pure and semipure servers, only files on the white list (and verified '''defaults''') can be loaded from '''inactive mods''', and the precedence of files in those folders are treated as if they were in the same active '''fs_game mod'''.   The '''fs_game''' can be set to one of the '''base''' folders, and would not allow higher '''base''' folder versions to be loaded.
+==Sub-directory Precedence==
+'''Sub-directories''' are the folders in '''the homepath''' and/or '''the basepath'''.  The precedence order from lowest precedence to highest is:
+
+* '''inactive mod folders'''
+* '''versioned base folders'''
+* '''core assets''' (as mentioned above, the '''core assets''' are not location based, however, there are precedence relations between types of locations the whole of the '''core assets''')
+* '''basemod'''
+* '''fs_game'''
+
+===inactive mod folders===
+These are the top folders in the '''homepath''' and/or in '''basepath''' that are none of the '''versioned base folders''', not the '''basemod''', and not the currently active '''fs_game'''.  For pure and semipure servers, pk3 files in the '''inactive mod folders''' are only used if they match the allowed pk3 hashes and names.  For unpure servers, any particular pk3 file in the '''inactive mod folders''' is only used if it contains a needed file not found anywhere else.
+
+===Versioned base Folders===
+The '''versioned base folders''' are located in the '''homepath''' and/or in the '''basepath'''.  Each '''versioned base folder''' is associated with an '''Engine Version''', and '''Engine Version Precedence''' applies between the different '''versioned base folders'''.  '''versioned base folders''' with a higher '''engine version''' than the '''engine version''' of the current '''basegame''', are not used.  The associations of the specific '''versioned base folders''' with the corresponding '''engine version''' are as follows:
+
+* '''base''': associated with version '''1.1'''.
+* '''gpp''': associated with version '''gpp'''.
+* '''base_1.3''': associated with version '''1.3'''.
+* '''base_X.Y''': associated with version '''X.Y''' Where X.Y is a version after 1.3 (doesn't have to be consecutive).
+
+===basemod===
+The '''basemod''' folder is generally used for local base overrides.  Like the the '''core assets''' files, '''basemod''' files are used in the main menu in the download menu.  Files can't be downloaded from game servers to the '''basemod''' folder even if it is located in the '''homepath'''.  Generally only the '''fs_game''' has higher precedence than the '''basemod'''.   (but what happens when the '''fs_game''' is set to a '''versioned base folder'''?)
+
+===fs_game===
+The '''fs_game''' can be set to any top level sub-directory in the '''homepath''' and/or the '''basepath''', including any of the '''versioned base folders''', but excluding the '''basemod''' folder.
 
 =pk3 files=
 
