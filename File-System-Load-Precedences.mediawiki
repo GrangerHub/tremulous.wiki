@@ -6,19 +6,55 @@ The general precedence order between categories from lowest precedence to highes
 
 * '''inactive mod folders'''
 ** '''pk3'''
+*** '''pk3 file'''
+**** '''qvm'''
+*** '''pk3dir'''
+**** '''qvm'''
+** '''direct sourcetype files'''
+*** '''qvm'''
+*** '''dynamic library'''
 * '''versioned base folders'''
 ** '''engine version'''
 *** '''pk3'''
+**** '''pk3 file'''
+***** '''qvm'''
+**** '''pk3dir'''
+***** '''qvm'''
+*** '''direct sourcetype files'''
+**** '''qvm'''
+**** '''dynamic library'''
 * '''core assets'''
 ** '''engine version'''
-*** '''pk3'''
+*** '''pk3 files'''
+**** '''qvm'''
+*** '''dynamic library'''
 * '''basemod'''
 ** '''pk3'''
+*** '''pk3 file'''
+**** '''qvm'''
+*** '''pk3dir'''
+**** '''qvm'''
+** '''direct sourcetype files'''
+*** '''qvm'''
+*** '''dynamic library'''
 * '''fs_game'''
 ** '''pk3'''
+*** '''pk3 file'''
+**** '''qvm'''
+*** '''pk3dir'''
+**** '''qvm'''
+** '''direct sourcetype files'''
+*** '''qvm'''
+*** '''dynamic library'''
 
-==pk3 files==
-'''pk3''' precedence is a precedence subcategory.  Precedence for pk3 files that are '''not'' '''core assets''' is based on the pk3 file names.  Precedence for pk3 files that are '''core assets''' have a custom precedence that is hard-coded.
+==pk3 files & pk3dirs==
+Precedence for '''pk3'''s that are '''not'' '''core assets''' is based on the '''pk3'''s' names.  Precedence for '''pk3 file'''s that are '''core assets''' have a custom precedence that is hard-coded. '''pk3dir'''s are treated the same as '''pk3 file'''s, except in the case of a '''pk3dir''' having the same name as a '''pk3 file''' in the same precedence category, the '''pk3dir''' would take precedence.
+
+==direct sourcetype files==
+'''direct sourcetype files''' are non-pk3 files.  They have higher precedence over all other '''pk3 files'' and '''pk3dir'''s that are in the same precedence category as the '''direct sourcetype files'''
+
+==QVM's & Dynamic Libraries==
+Generally dynamic libraries would override qvms in the same mod directory, if dynamic library loading is enabled.
 
 ==inactive mod folders==
 These are the top folders in the '''homepath''' and/or in '''basepath''' that are none of the '''versioned base folders''', not the '''basemod''', and not the currently active '''fs_game'''.  For pure and semipure servers, pk3 files in the '''inactive mod folders''' are only used if they match the allowed pk3 hashes and names.  For unpure servers, any particular pk3 file in the '''inactive mod folders''' is only used if it contains a needed file not found anywhere else.
@@ -54,9 +90,6 @@ The '''fs_game''' can be set to any top level sub-directory in the '''homepath''
 ==Write directory==
 
 The '''write directory''' is the directory which the engine writes to, and is typically the '''homepath'''.  The '''write directory''' has precedence over outside directories (like potentially the '''basepath''' which would include the installation files, however the '''basepath''' can be set to the same directory as the '''homepath''') when files (either pk3 files or files outside of a pk3) have the exact same name. That way when the game writes a file like a config it can expect to read back the same file without a file in the other directory permanently overriding it. For other purposes in general the '''homepath''' and '''basepath''' are treated as if they were the same directory, whether or not they actually are.
-
-==QVM's & Dynamic Libraries==
-Generally dynamic libraries would override qvms in the same mod directory, if dynamic library loading is enabled.
 
 ==Platform Specific==
 
