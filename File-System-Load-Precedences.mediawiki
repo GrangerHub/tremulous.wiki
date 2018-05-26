@@ -49,14 +49,16 @@ The '''basemod''' folder is generally used for local base overrides.  Like the t
 ==fs_game==
 The '''fs_game''' can be set to any top level sub-directory in the '''homepath''' and/or the '''basepath''', including any of the '''versioned base folders''', but excluding the '''basemod''' folder.
 
-=Write directory=
+=Miscellaneous Precedence= 
+
+==Write directory==
 
 The '''write directory''' is the directory which the engine writes to, and is typically the '''homepath'''.  The '''write directory''' has precedence over outside directories (like potentially the '''basepath''' which would include the installation files, however the '''basepath''' can be set to the same directory as the '''homepath''') when files (either pk3 files or files outside of a pk3) have the exact same name. That way when the game writes a file like a config it can expect to read back the same file without a file in the other directory permanently overriding it. For other purposes in general the '''homepath''' and '''basepath''' are treated as if they were the same directory, whether or not they actually are.
 
-=QVM's & Dynamic Libraries=
+==QVM's & Dynamic Libraries==
 Generally dynamic libraries would override qvms in the same mod directory, if dynamic library loading is enabled.
 
-=Platform Specific=
+==Platform Specific==
 
 =See also=
 [[New homepath layout]]
