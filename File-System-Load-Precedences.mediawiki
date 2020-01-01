@@ -2,53 +2,49 @@ __TOC__
 
 =Precedence Categories=
 
-The general precedence order between categories from lowest precedence to highest is:
+The general precedence order between categories from highest precedence to lowest (generally files/directories override and are searched before lower listed files/directories in this precedence list) is:
 
-* '''inactive mod folders'''
-** '''pk3'''
-*** '''pk3 file'''
-**** '''qvm'''
-*** '''pk3dir'''
-**** '''qvm'''
+* '''fs_game (current mod)'''
 ** '''direct sourcetype files'''
-*** '''qvm'''
 *** '''dynamic library'''
+*** '''qvm'''
+** '''pk3dir'''
+*** '''qvm'''
+** '''pk3'''
+*** '''qvm'''
+* '''basemod'''
+** '''direct sourcetype files'''
+*** '''dynamic library'''
+*** '''qvm'''
+** '''pk3dir'''
+*** '''qvm'''
+** '''pk3'''
+*** '''qvm'''
+* '''default content'''
+** '''engine version'''
+*** '''dynamic library'''
+*** '''pk3'''
+**** '''qvm'''
 * '''versioned base folders'''
 ** '''engine version'''
-*** '''pk3'''
-**** '''pk3 file'''
-***** '''qvm'''
-**** '''pk3dir'''
-***** '''qvm'''
 *** '''direct sourcetype files'''
-**** '''qvm'''
 **** '''dynamic library'''
-* '''core assets'''
-** '''engine version'''
-*** '''pk3 files'''
-**** '''qvm'''
-*** '''dynamic library'''
-* '''basemod'''
-** '''pk3'''
-*** '''pk3 file'''
 **** '''qvm'''
 *** '''pk3dir'''
 **** '''qvm'''
+*** '''pk3'''
+**** '''qvm'''
+* '''inactive mod folders'''
 ** '''direct sourcetype files'''
-*** '''qvm'''
 *** '''dynamic library'''
-* '''fs_game'''
+*** '''qvm'''
+** '''pk3dir'''
+*** '''qvm'''
 ** '''pk3'''
-*** '''pk3 file'''
-**** '''qvm'''
-*** '''pk3dir'''
-**** '''qvm'''
-** '''direct sourcetype files'''
 *** '''qvm'''
-*** '''dynamic library'''
 
 ==pk3 files & pk3dirs==
-Precedence for '''pk3'''s that are '''not'' '''core assets''' is based on the '''pk3'''s' names.  Precedence for '''pk3 file'''s that are '''core assets''' have a custom precedence that is hard-coded. '''pk3dir'''s are treated the same as '''pk3 file'''s, except in the case of a '''pk3dir''' having the same name as a '''pk3 file''' in the same precedence category, the '''pk3dir''' would take precedence.
+Precedence for '''pk3'''s that are '''not'' '''default content''' is based on the '''pk3'''s' names.  Precedence for '''pk3 file'''s that are '''default content''' have a custom precedence that is hard-coded. '''pk3dir'''s are treated the same as '''pk3 file'''s, except in the case of a '''pk3dir''' having the same name as a '''pk3 file''' in the same precedence category, the '''pk3dir''' would take precedence.
 
 ==direct sourcetype files==
 '''direct sourcetype files''' are non-pk3 files.  They have higher precedence over all other '''pk3 files'' and '''pk3dir'''s that are in the same precedence category as the '''direct sourcetype files'''
@@ -57,30 +53,30 @@ Precedence for '''pk3'''s that are '''not'' '''core assets''' is based on the ''
 Generally dynamic libraries would override qvms in the same mod directory, if dynamic library loading is enabled.
 
 ==inactive mod folders==
-These are the top folders in the '''homepath''' and/or in '''basepath''' that are none of the '''versioned base folders''', not the '''basemod''', and not the currently active '''fs_game'''.  For pure and semipure servers, pk3 files in the '''inactive mod folders''' are only used if they match the allowed pk3 hashes and names.  For unpure servers, any particular pk3 file in the '''inactive mod folders''' is only used if it contains a needed file not found anywhere else.
+These are the top folders in the '''homepath''' and/or in '''basepath''' that are none of the '''versioned base folders''', not the '''basemod''', and not the currently active '''fs_game (current mod)'''.  For pure and semipure servers, pk3 files in the '''inactive mod folders''' are only used if they match the allowed pk3 hashes and names.  For unpure servers, any particular pk3 file in the '''inactive mod folders''' is only used if it contains a needed file not found anywhere else.
 
 ==Engine Version==
-'''Engine version''' precedence is a precedence subcategory.  The '''engine version''' of a pk3 file specifies the earliest version of Tremulous the pk3 is used in.  '''Engine version precedence''' is used by the hardcoded '''core assets''' and by the '''versioned base folders'''.
-The precedence order from lowest precedence to highest is:
+'''Engine version''' precedence is a precedence subcategory.  The '''engine version''' of a pk3 file specifies the earliest version of Tremulous the pk3 is used in.  '''Engine version precedence''' is used by the hardcoded '''default content''' and by the '''versioned base folders'''.
+The precedence order from highest to lowest (where higher precedence overrides and is searched before lower) is:
 
-* '''1.1''': Has lowest precedence.
-* '''gpp''': Special case naming convention for backwards compatibility.  Has higher precedence than 1.1 but lower precedence than 1.3.  gpp would technically have lower precedence than 1.2 if 1.2 was ever used.
+* '''X.Y''': X and Y are non-negative integers. Larger values for X have higher precedence than lower values for X.  If X was equal for two different versions, larger values for Y have higher precedence than lower values for Y.
 * '''1.3'''
-* '''X.Y''': X and Y are non-negative integers. Larger values for X have higher precedence than lower values for X.  If X was equal for two different versions, larger values for Y have higher values than lower values for Y.
+* '''gpp''': Special case naming convention for backwards compatibility.  Has higher precedence than 1.1 but lower precedence than 1.3.  gpp would technically have lower precedence than 1.2 if 1.2 was ever used.
+* '''1.1''': Has lowest precedence.
 
 ==Versioned base folders==
-The '''versioned base folders''' are located in the '''homepath''' and/or in the '''basepath'''.  Each '''versioned base folder''' is associated with an '''Engine Version''', and '''Engine Version Precedence''' applies between the different '''versioned base folders'''.  '''versioned base folders''' with a higher '''engine version''' than the '''engine version''' of the current '''basegame''', are not used.  The associations of the specific '''versioned base folders''' with the corresponding '''engine version''' are as follows:
+The '''versioned base folders''' are located in the '''homepath''' and/or in the '''basepath'''.  Each '''versioned base folder''' is associated with an '''Engine Version''', and '''Engine Version Precedence''' applies between the different '''versioned base folders'''.  '''versioned base folders''' with a higher '''engine version''' than the '''engine version''' of the current '''basegame''', are not used.  The associations of the specific '''versioned base folders''' with the corresponding '''engine version''' from highest to lowest precedence (where higher precedence overrides and is searched before lower)are as follows:
 
-* '''base''': associated with version '''1.1'''.
-* '''gpp''': associated with version '''gpp'''.
-* '''base_1.3''': associated with version '''1.3'''.
 * '''base_X.Y''': associated with version '''X.Y''' Where X.Y is a version after 1.3 (doesn't have to be consecutive).
+* '''base_1.3''': associated with version '''1.3'''.
+* '''gpp''': associated with version '''gpp'''.
+* '''base''': associated with version '''1.1'''.
 
-==core assets==
-The '''core assets''' include a "special" cgame dynamic library, a "special" ui dynamic library, and pk3 files that are specified as '''core assets''' by a hard-coded hash list inside the client and tremded binaries.  '''core assets''' files can be located anywhere the binaries have access to load.  While the client is either at the main menu or at the download menu, only the '''core assets''' files and '''basemod''' files are loaded.  The between '''core assets''' files has its precedence hardcoded which includes being organized by '''engine version precedence''', and can have special hardcoded precedence.  '''core assets''' files with a higher '''engine version''' than the '''engine version''' of the current '''basegame''', are not used.
+==default content==
+The '''default content''' includes a "special" cgame dynamic library, a "special" ui dynamic library, and pk3 files that are specified as '''default content''' by a hard-coded hash list inside the client and tremded binaries.  '''default content''' files can be located anywhere the binaries have access to load.  While the client is either at the main menu or at the download menu, only the '''default content''' files and '''basemod''' files are loaded.  The between '''default content''' files has its precedence hardcoded which includes being organized by '''engine version precedence''', and can have special hardcoded precedence.  '''default content''' files with a higher '''engine version''' than the '''engine version''' of the current '''basegame''', are not used.  Perhaps downloading from game servers pk3 files with the same names as the hardcoded default content files should not be allowed if it doesn't match the corresponding hardcoded hash(es).
 
 ==basemod==
-The '''basemod''' folder is generally used for local base overrides.  Like the the '''core assets''' files, '''basemod''' files are used in the main menu in the download menu.  Files can't be downloaded from game servers to the '''basemod''' folder even if it is located in the '''homepath'''.  Generally only the '''fs_game''' has higher precedence than the '''basemod'''.   (but what happens when the '''fs_game''' is set to a '''versioned base folder'''?)
+The '''basemod''' folder is generally used for local base overrides.  Like the the '''default content''' files, '''basemod''' files are used in the main menu in the download menu.  Files can't be downloaded from game servers to the '''basemod''' folder even if it is located in the '''homepath'''.  Generally only the '''fs_game''' has higher precedence than the '''basemod'''.   (but what happens when the '''fs_game''' is set to a '''versioned base folder'''?)
 
 ==fs_game==
 The '''fs_game''' can be set to any top level sub-directory in the '''homepath''' and/or the '''basepath''', including any of the '''versioned base folders''', but excluding the '''basemod''' folder.
